@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TARA Restaurant Menu</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            padding: 20px;
+            min-height: 100vh;
+            scroll-behavior: smooth;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            padding: 30px 0;
+            background: linear-gradient(to right, #ff6b35, #ff8e53);
+            color: white;
+            border-radius: 20px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        .header p {
+            font-size: 1.2rem;
+            font-style: italic;
+            opacity: 0.9;
+        }
+
+        /* Back Button - Top Left Corner */
+        #back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            background: rgba(108, 117, 125, 0.9);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s;
+            opacity: 0;
+            pointer-events: none;
+        }
+        #back-btn:hover {
+            background: #5a6268;
+            transform: scale(1.1);
+        }
+        #back-btn.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        #categories-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .category-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border: 2px solid transparent;
+        }
+        .category-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+            border-color: #ff6b35;
+        }
+        .category-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+        .category-card h3 {
+            color: #333;
+            font-size: 1.3rem;
+        }
+
+        #items-section {
+            display: none;
+            margin-top: 100px;
+            padding-top: 20px;
+        }
+        #items-section.active {
+            display: block;
+        }
+        #category-title {
+            color: #ff6b35;
+            font-size: 2rem;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        #items-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .item-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+        .item-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border-color: #ffd8b5;
+        }
+        .item-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .item-price {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #ff6b35;
+        }
+
+        .contact-section {
+            text-align: center;
+            margin-top: 60px;
+            padding: 25px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            font-size: 1.1rem;
+            color: #444;
+        }
+
+        @media (max-width: 768px) {
+            #categories-section, #items-list { grid-template-columns: 1fr; }
+            .header h1 { font-size: 2rem; }
+            #back-btn { top: 15px; left: 15px; width: 45px; height: 45px; font-size: 1.3rem; }
+            #items-section { margin-top: 90px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Back Button (Top Left) -->
+    <button id="back-btn" onclick="goBackToCategories()">
+        <i class="fas fa-arrow-left"></i>
+    </button>
+
+    <div class="container">
+        <div class="header">
+            <h1>🍽️ TARA RESTAURANT MENU</h1>
+            <p>Experience the finest Indian & Chinese cuisine</p>
+        </div>
+
+        <!-- Categories Section -->
+        <div id="categories-section"></div>
+
+        <!-- Items Section -->
+        <div id="items-section">
+            <h2 id="category-title"></h2>
+            <div id="items-list"></div>
+        </div>
+
+        <!-- Contact Information -->
+        <div class="contact-section">
+            <strong>Contact us:</strong><br>
+            6309347666 | 6309367666
+        </div>
+    </div>
+
+    <script>
+        // COMPLETE MENU FROM ALL YOUR UPLOADED CONTENT
+        const menuItems = [
+            // Soups - Non Vegetarian
+            {"category":"Soups - Non Vegetarian","name":"Lung Fung","price":130},
+            {"category":"Soups - Non Vegetarian","name":"Cantonese Soups","price":130},
+            {"category":"Soups - Non Vegetarian","name":"Sweet Corn Chicken Soup","price":130},
+            {"category":"Soups - Non Vegetarian","name":"Hot and Sour Soup","price":130},
+            {"category":"Soups - Non Vegetarian","name":"Tomyam Soup","price":130},
+            {"category":"Soups - Non Vegetarian","name":"Chicken Noodles Soup","price":130},
+            {"category":"Soups - Non Vegetarian","name":"Chicken Mushroom Soup","price":130},
+            {"category":"Soups - Non Vegetarian","name":"Chicken Manchow Soup","price":130},
+            // Soups - Vegetarian
+            {"category":"Soups - Vegetarian","name":"Lemon Coriander Soup","price":120},
+            {"category":"Soups - Vegetarian","name":"Vegetable Sweet Corn Soup","price":120},
+            {"category":"Soups - Vegetarian","name":"Hot & Sour Soup","price":120},
+            {"category":"Soups - Vegetarian","name":"Vegetable Mushroom Soup","price":120},
+            {"category":"Soups - Vegetarian","name":"Vegetable Silver Soup","price":120},
+            {"category":"Soups - Vegetarian","name":"Noodle Soup","price":120},
+            {"category":"Soups - Vegetarian","name":"Cantonese Soup","price":120},
+            {"category":"Soups - Vegetarian","name":"Plain Sweet Corn Soup","price":120},
+            {"category":"Soups - Vegetarian","name":"Veg. Machow Soup","price":120},
+            {"category":"Soups - Vegetarian","name":"Tomato Soup","price":120},
+            // Tid Bits (Non-Veg) - Chicken
+            {"category":"Tid Bits (Non-Veg) - Chicken","name":"Hong Kong Chicken","price":320},
+            {"category":"Tid Bits (Non-Veg) - Chicken","name":"Chicken Majestic","price":320},
+            {"category":"Tid Bits (Non-Veg) - Chicken","name":"Chicken 65","price":320},
+            {"category":"Tid Bits (Non-Veg) - Chicken","name":"Chicken Manchurian","price":320},
+            {"category":"Tid Bits (Non-Veg) - Chicken","name":"Pepper Chicken","price":320},
+            {"category":"Tid Bits (Non-Veg) - Chicken","name":"Pepper Bloss Chicken","price":320},
+            {"category":"Tid Bits (Non-Veg) - Chicken","name":"Crispy Chicken in Szechuan Sauce","price":320},
+            {"category":"Tid Bits (Non-Veg) - Chicken","name":"Chilly Chicken Dry","price":320},
+            {"category":"Tid Bits (Non-Veg) - Chicken","name":"Sliced Chicken","price":320},
+            {"category":"Tid Bits (Non-Veg) - Chicken","name":"Spicy Chicken","price":320},
+            {"category":"Tid Bits (Non-Veg) - Chicken","name":"Onion Chicken","price":320},
+            {"category":"Tid Bits (Non-Veg) - Chicken","name":"Chicken Drumstick (F)/(S)","price":"320/180"},
+            {"category":"Tid Bits (Non-Veg) - Chicken","name":"Chilly Wings","price":350},
+            {"category":"Tid Bits (Non-Veg) - Chicken","name":"Szechuan Chicken Dry","price":320},
+            {"category":"Tid Bits (Non-Veg) - Chicken","name":"Yoga Chicken","price":320},
+            {"category":"Tid Bits (Non-Veg) - Chicken","name":"Capsicum Chicken","price":320},
+            {"category":"Tid Bits (Non-Veg) - Chicken","name":"Bond Garlic with Chicken","price":320},
+            {"category":"Tid Bits (Non-Veg) - Chicken","name":"Pepper Garlic Chicken","price":320},
+            {"category":"Tid Bits (Non-Veg) - Chicken","name":"Chicken 555","price":320},
+            {"category":"Tid Bits (Non-Veg) - Chicken","name":"Garlic Chicken","price":320},
+            {"category":"Tid Bits (Non-Veg) - Chicken","name":"Lemon Chicken","price":320},
+            {"category":"Tid Bits (Non-Veg) - Chicken","name":"Chicken Lollypop (F)/(S)","price":"320/180"},
+            {"category":"Tid Bits (Non-Veg) - Chicken","name":"Kaju Chicken Dry","price":350},
+            // Prawns
+            {"category":"Prawns","name":"Loose Prawns","price":400},
+            {"category":"Prawns","name":"Fried Prawns","price":400},
+            {"category":"Prawns","name":"Prawn Manchurian","price":400},
+            {"category":"Prawns","name":"Chilly Prawns","price":400},
+            {"category":"Prawns","name":"Prawn Golden Fried","price":400},
+            {"category":"Prawns","name":"Pepper Prawns","price":400},
+            {"category":"Prawns","name":"Onion Prawns","price":400},
+            {"category":"Prawns","name":"Capsicum Prawns","price":400},
+            {"category":"Prawns","name":"Hong Kong Prawns","price":400},
+            {"category":"Prawns","name":"Szechuan Prawns","price":400},
+            // Tid Bits (Veg & Others)
+            {"category":"Tid Bits (Veg & Others)","name":"Baby Corn Manchuria","price":280},
+            {"category":"Tid Bits (Veg & Others)","name":"Chilly Baby Corn","price":280},
+            {"category":"Tid Bits (Veg & Others)","name":"HongKong Paneer","price":280},
+            {"category":"Tid Bits (Veg & Others)","name":"Gold Fried Baby Corn","price":280},
+            {"category":"Tid Bits (Veg & Others)","name":"Vegetable Shangai Rolls","price":280},
+            {"category":"Tid Bits (Veg & Others)","name":"Paneer 65","price":280},
+            {"category":"Tid Bits (Veg & Others)","name":"Alu 65 / Gobi 65","price":280},
+            {"category":"Tid Bits (Veg & Others)","name":"Paneer Majestic","price":280},
+            {"category":"Tid Bits (Veg & Others)","name":"Paneer Baby Corn Chef Style","price":300},
+            {"category":"Tid Bits (Veg & Others)","name":"Vegetable Manchuria","price":280},
+            {"category":"Tid Bits (Veg & Others)","name":"Fried Capsicum","price":280},
+            {"category":"Tid Bits (Veg & Others)","name":"Gobi Manchuria","price":280},
+            {"category":"Tid Bits (Veg & Others)","name":"Vegetable Bullets","price":280},
+            {"category":"Tid Bits (Veg & Others)","name":"Chilly Paneer / Paneer Manchuria","price":280},
+            {"category":"Tid Bits (Veg & Others)","name":"Chilly Mushrooms / Manchuria","price":280},
+            {"category":"Tid Bits (Veg & Others)","name":"Pepper Paneer","price":280},
+            {"category":"Tid Bits (Veg & Others)","name":"Pepper Mushroom","price":280},
+            {"category":"Tid Bits (Veg & Others)","name":"Veg. Bhutani / Crisped Vegetable","price":280},
+            {"category":"Tid Bits (Veg & Others)","name":"Roasted Papad","price":30},
+            {"category":"Tid Bits (Veg & Others)","name":"Masala Papad","price":40},
+            // Fish
+            {"category":"Fish","name":"Chilly Fish Dry","price":350},
+            {"category":"Fish","name":"Fish Manchuria","price":350},
+            {"category":"Fish","name":"Finger Fish","price":350},
+            {"category":"Fish","name":"Pepper Fish","price":350},
+            {"category":"Fish","name":"Apollo Fish","price":350},
+            {"category":"Fish","name":"Hongkong Fish","price":350},
+            {"category":"Fish","name":"Szechuan Fish","price":350},
+            {"category":"Fish","name":"Tawa Fish","price":350},
+            // Spring Rolls
+            {"category":"Spring Rolls","name":"Mixed Spring Rolls","price":300},
+            {"category":"Spring Rolls","name":"Chicken Spring Rolls","price":260},
+            {"category":"Spring Rolls","name":"Egg Spring Roll","price":220},
+            {"category":"Spring Rolls","name":"Vegetable Spring Rolls","price":220},
+            // Tandoori
+            {"category":"Tandoori","name":"Tandoori Chicken (L)","price":500},
+            {"category":"Tandoori","name":"Tandoori Chicken (S)","price":300},
+            {"category":"Tandoori","name":"Tandoori Platter","price":1200},
+            {"category":"Tandoori","name":"Tandoori Garlic Kabab","price":340},
+            {"category":"Tandoori","name":"Chicken Tikka","price":340},
+            {"category":"Tandoori","name":"Tangdi Kabab","price":340},
+            {"category":"Tandoori","name":"Ginger Kabab Chicken","price":340},
+            {"category":"Tandoori","name":"Chicken Malai Tikka","price":340},
+            {"category":"Tandoori","name":"Kalmi Kabab","price":340},
+            {"category":"Tandoori","name":"Reshmi Kabab","price":340},
+            {"category":"Tandoori","name":"Tandoori Prawns","price":450},
+            {"category":"Tandoori","name":"Chicken Chilly Kabab","price":340},
+            {"category":"Tandoori","name":"Panner Tikka","price":320},
+            {"category":"Tandoori","name":"Tandoori Wings","price":320},
+            {"category":"Tandoori","name":"Tangidi Kabab & Kalmi Kabab (S)","price":180},
+            // Chinese (Main Course)
+            {"category":"Chinese (Main Course)","name":"Chilly Chicken Wet","price":300},
+            {"category":"Chinese (Main Course)","name":"Hot Garlic Chicken","price":300},
+            {"category":"Chinese (Main Course)","name":"Sweet & Sour Chicken","price":300},
+            {"category":"Chinese (Main Course)","name":"Ginger Chicken (Dry)","price":300},
+            {"category":"Chinese (Main Course)","name":"Chicken Chow Chow","price":300},
+            {"category":"Chinese (Main Course)","name":"Lemon Chicken (Dry)","price":300},
+            {"category":"Chinese (Main Course)","name":"Hong Kong Chicken Wet","price":300},
+            {"category":"Chinese (Main Course)","name":"Chicken in Szechuan Sauce","price":300},
+            {"category":"Chinese (Main Course)","name":"Hot Garlic Prawns","price":400},
+            {"category":"Chinese (Main Course)","name":"Ginger Prawns (Dry)","price":400},
+            {"category":"Chinese (Main Course)","name":"Hot & Sour Prawns","price":400},
+            {"category":"Chinese (Main Course)","name":"Chilly Prawns Wet","price":400},
+            {"category":"Chinese (Main Course)","name":"Prawns Manchuria","price":400},
+            {"category":"Chinese (Main Course)","name":"Szechuan Prawns (Wet)","price":400},
+            {"category":"Chinese (Main Course)","name":"Ginger Fish","price":400},
+            {"category":"Chinese (Main Course)","name":"Hot Garlic Fish","price":400},
+            {"category":"Chinese (Main Course)","name":"Sweet & Sour Fish","price":350},
+            {"category":"Chinese (Main Course)","name":"Chilly Fish Wet","price":350},
+            {"category":"Chinese (Main Course)","name":"Szechuan Fish Wet","price":350},
+            {"category":"Chinese (Main Course)","name":"Vegetable Chow Chow ","price": 200},
+            {"category":"Chinese (Main Course)","name":"Hot Garlic Vegetables ","price":240 },
+            {"category":"Chinese (Main Course)","name":"Szechuan Vegetables ","price":240 },
+            {"category":"Chinese (Main Course)","name":" Vegetable Manchuria Wet/Gobi","price":260 },
+            {"category":"Chinese (Main Course)","name":" Chilly/Paneer Manchuria Wet","price":260 },
+            {"category":"Chinese (Main Course)","name":"Chilly Mushroom Manchuria Wet ","price": 260},
+            {"category":"Chinese (Main Course)","name":"Szechuan Paneer(Dry) ","price":280 },
+            // Chopseys & Noodles
+            {"category":"Chopseys & Noodles","name":"Mixed Soft Noodles","price":350},
+            {"category":"Chopseys & Noodles","name":"Prawns Soft Noodles","price":330},
+            {"category":"Chopseys & Noodles","name":"Chicken Garlic Noodles","price":280},
+            {"category":"Chopseys & Noodles","name":"Chilly Noodles(Veg) ","price":240 },
+            {"category":"Chopseys & Noodles","name":" Garlic Noodles (Veg) ","price": 240},
+            {"category":"Chopseys & Noodles","name":"Rice Noodles Veg/Chicken ","price":200/240 },
+            {"category":"Chopseys & Noodles","name":"Chopsey Veg/Chinese","price":180/220/240},
+            {"category":"Chopseys & Noodles","name":"Soft Noodles Veg/Egg/Chicken","price":200/220/240},
+            {"category":"Chopseys & Noodles","name":"American Chopsey Veg/Chicken","price":200/240},
+            {"category":"Chopseys & Noodles","name":"Singapore Noodles Veg/Egg/Chicken","price":180/200/240},
+            // Fried Rice
+            {"category":"Fried Rice","name":"Mixed Fried Rice","price":400},
+            {"category":"Fried Rice","name":"Chicken Fried Rice","price":300},
+            {"category":"Fried Rice","name":"Sp. Chicken Fried Rice","price":320},
+            {"category":"Fried Rice","name":"Prawns Fried Rice","price":340},
+            {"category":"Fried Rice","name":"Egg Fried Rice","price":280},
+            {"category":"Fried Rice","name":"Vegetable Fried Rice","price":250},
+            {"category":"Fried Rice","name":"Sp. Veg. Fried Rice","price":300},
+            {"category":"Fried Rice","name":"Jeera Fried Rice","price":220},
+            {"category":"Fried Rice","name":"Chilly Coriander Rice Veg/Egg/Chicken","price":220/240/290},
+            {"category":"Fried Rice","name":"Sevenzu Fried Rice","price":260},
+            {"category":"Fried Rice","name":"Kaju Panner Fried Rice","price":380},
+            {"category":"Fried Rice","name":"Chicken Fry Piece Fried Rice","price":350},
+            {"category":"Fried Rice","name":"Paneer Fried Rice  ","price": 320},
+            {"category":"Fried Rice","name":"Kaju Fried Rice  ","price":320 },
+            {"category":"Fried Rice","name":" Mushroom Fried Rice ","price": 300},
+            // Szechuan Fried Rice / Noodles
+            {"category":"Szechuan Fried Rice / Noodles","name":"Mixed Szechuan Fried / Noodles","price":340},
+            {"category":"Szechuan Fried Rice / Noodles","name":"Chicken Szechuan / Noodles","price":280},
+            {"category":"Szechuan Fried Rice / Noodles","name":"Prawns Szechuan Fried Rice / Noodles","price":320},
+            {"category":"Szechuan Fried Rice / Noodles","name":"Veg. Szechuan Fried Rice / Noodles","price":240},
+            // Indian (Main Course) - Mutton
+            {"category":"Indian (Main Course) - Mutton","name":"Methi Mutton","price":480},
+            {"category":"Indian (Main Course) - Mutton","name":"Achar Gost","price":480},
+            {"category":"Indian (Main Course) - Mutton","name":"Mutton Moghlai","price":480},
+            {"category":"Indian (Main Course) - Mutton","name":"Mutton Pasanda","price":480},
+            {"category":"Indian (Main Course) - Mutton","name":"Mutton Rogan Josh","price":480},
+            {"category":"Indian (Main Course) - Mutton","name":"Mutton Masala / Curry","price":480},
+            {"category":"Indian (Main Course) - Mutton","name":"Mutton Dopyaza","price":480},
+            {"category":"Indian (Main Course) - Mutton","name":"Mutton Kali Mirchi (Dry)","price":480},
+            {"category":"Indian (Main Course) - Mutton","name":"Mutton Saagwala","price":480},
+            {"category":"Indian (Main Course) - Mutton","name":"Kadai Mutton","price":480},
+            {"category":"Indian (Main Course) - Mutton","name":"Kheema Masala","price":480},
+            {"category":"Indian (Main Course) - Mutton","name":"Egg Curry / Masala","price":200},
+            {"category":"Indian (Main Course) - Mutton","name":"Mutton Vindola","price":400},
+            {"category":"Indian (Main Course) - Mutton","name":"Methi Marchi Punjabi","price":400},
+            //Indian (Main course)-Chicken
+            {"category":"Indian (Main Course) - Chicken","name":"Andhra Chicken (Bone) ","price":300 },
+            {"category":"Indian (Main Course) - Chicken","name":"Chicken Kolhapuri ","price":320 },
+            {"category":"Indian (Main Course) - Chicken","name":" Chicken Chatpat","price":320 },
+            {"category":"Indian (Main Course) - Chicken","name":" Butter Chicken","price": 320},
+            {"category":"Indian (Main Course) - Chicken","name":"Dum ka Murg ","price": 320},
+            {"category":"Indian (Main Course) - Chicken","name":"Punjabi Chicken ","price": 320},
+            {"category":"Indian (Main Course) - Chicken","name":"Kadai Chicken ","price": 320},
+            {"category":"Indian (Main Course) - Chicken","name":"Chicken Afghani / Moghlai ","price": 340},
+            {"category":"Indian (Main Course) - Chicken","name":"Chicken Tikka Masala ","price":340 },
+            {"category":"Indian (Main Course) - Chicken","name":" Chicken Shahi Kurma","price": 320},
+            {"category":"Indian (Main Course) - Chicken","name":" Chicken Dopyaza","price": 320},
+            {"category":"Indian (Main Course) - Chicken","name":"Chicken Masala/curry ","price": 320},
+            {"category":"Indian (Main Course) - Chicken","name":"Methi Chicken ","price":320 },
+            {"category":"Indian (Main Course) - Chicken","name":" Kandari Chicken","price":320 },
+            {"category":"Indian (Main Course) - Chicken","name":"Chicken Sagwala ","price":320 },
+            {"category":"Indian (Main Course) - Chicken","name":" Tawa Chicken","price":320 },
+            {"category":"Indian (Main Course) - Chicken","name":" Murg Rora","price":320 },
+            {"category":"Indian (Main Course) - Chicken","name":"Liver Fry ","price":150 },
+            {"category":"Indian (Main Course) - Chicken","name":"Layer Fry ","price": 180},
+            {"category":"Indian (Main Course) - Chicken","name":" Kaju Chicken Curry","price": 350},
+            // Vegetarian Dishes
+            {"category":"Vegetarian Dishes","name":"Kaju Mushroom","price":320},
+            {"category":"Vegetarian Dishes","name":"Panner Butter Masala","price":280},
+            {"category":"Vegetarian Dishes","name":"Methi Panner / Methi Chaman","price":280},
+            {"category":"Vegetarian Dishes","name":"Kadai Vegetable","price":280},
+            {"category":"Vegetarian Dishes","name":"Capsicum Masala","price":280},
+            {"category":"Vegetarian Dishes","name":"Khaju Masala","price":300},
+            {"category":"Vegetarian Dishes","name":"Mutter Panner / Kadai Panner","price":300},
+            {"category":"Vegetarian Dishes","name":"Panner Shahi Kurma","price":280},
+            {"category":"Vegetarian Dishes","name":"Palak Panner","price":280},
+            {"category":"Vegetarian Dishes","name":"Vegetable Dopyaza","price":280},
+            {"category":"Vegetarian Dishes","name":"Mixed Vegetable Curry","price":280},
+            {"category":"Vegetarian Dishes","name":"Green Peas Masala","price":280},
+            {"category":"Vegetarian Dishes","name":"Baby Corn Masala","price":280},
+            {"category":"Vegetarian Dishes","name":"Mushroom Masala","price":280},
+            {"category":"Vegetarian Dishes","name":"Panner Capsicum","price":280},
+            {"category":"Vegetarian Dishes","name":"Kaju Tamoto","price":300},
+            {"category":"Vegetarian Dishes","name":"Kaju Panner","price":330},
+            {"category":"Vegetarian Dishes","name":"Vegetable Chatpat","price":260},
+            {"category":"Vegetarian Dishes","name":"Plain Palak","price":250},
+            {"category":"Vegetarian Dishes","name":"Vegetable Khandari","price":280},
+            {"category":"Vegetarian Dishes","name":"Sp. Gujarathi Kofta","price":300},
+            {"category":"Vegetarian Dishes","name":"Malai Kofta Veg.","price":300},
+            {"category":"Vegetarian Dishes","name":"Panner Pasanda / Panner Chatpat","price":280},
+            {"category":"Vegetarian Dishes","name":"Veg Kolhapuri","price":280},
+            {"category":"Vegetarian Dishes","name":"Veg Jaipuri","price":280},
+            {"category":"Vegetarian Dishes","name":"Capsicum Panner Mushroom Bujji","price":280},
+            // Raitas & Salads
+            {"category":"Raitas & Salads","name":"Mixed Raita","price":30},
+            {"category":"Raitas & Salads","name":"Bundi Raita","price":40},
+            {"category":"Raitas & Salads","name":"Alu Raita","price":40},
+            {"category":"Raitas & Salads","name":"Pineapple Raita","price":50},
+            {"category":"Raitas & Salads","name":"Curds","price":30},
+            {"category":"Raitas & Salads","name":"Green Salad","price":40},
+            // Nans & Roties
+            {"category":"Nans & Roties","name":"Kheema Nan","price":150},
+            {"category":"Nans & Roties","name":"Butter Nan","price":50},
+            {"category":"Nans & Roties","name":"Plain Nan","price":40},
+            {"category":"Nans & Roties","name":"Rumali Roti","price":50},
+            {"category":"Nans & Roties","name":"Butter Roti","price":50},
+            {"category":"Nans & Roties","name":"Roti","price":40},
+            {"category":"Nans & Roties","name":"Phulka","price":15},
+            {"category":"Nans & Roties","name":"Onion Kulcha","price":60},
+            {"category":"Nans & Roties","name":"Masala Kulcha","price":60},
+            {"category":"Nans & Roties","name":"Plain Kulcha","price":50},
+            {"category":"Nans & Roties","name":"Methi Paratha","price":60},
+            {"category":"Nans & Roties","name":"Vegetable Stuffed Paratha","price":60},
+            {"category":"Nans & Roties","name":"Alu Paratha","price":60},
+            {"category":"Nans & Roties","name":"Pudina Paratha","price":60},
+            {"category":"Nans & Roties","name":"Butter Paratha","price":60},
+            {"category":"Nans & Roties","name":"Paratha / Palak Roti","price":60},
+            // Veg Biryanis
+            {"category":"Veg Biryanis","name":" Paneer Biryani","price": 320},
+            {"category":"Veg Biryanis","name":" Mushroom Biryani","price": 320},
+            {"category":"Veg Biryanis","name":" Veg.Biryani","price": 280},
+            {"category":"Veg Biryanis","name":"Peas Pullao ","price":220 },
+            {"category":"Veg Biryanis","name":"Kaju Biryani","price": 320},
+            {"category":"Veg Biryanis","name":"Fruit Curd Rice","price":130},
+            {"category":"Veg Biryanis","name":"Curd Rice","price": 100},
+            {"category":"Veg Biryanis","name":"Plain Rice ","price":40},
+            // Desserts
+            {"category":"Desserts","name":"Vanilla / Straw Berry","price":70},
+            {"category":"Desserts","name":"Chocolate / Mango","price":80},
+            {"category":"Desserts","name":"Butter Scotch/Pista/Tuty Fruity","price":80},
+            {"category":"Desserts","name":"Fruit Salad (Plain)","price":80},
+            {"category":"Desserts","name":"Chocolate Sundae","price":100},
+            {"category":"Desserts","name":"Honey Moon Special","price":120},
+            {"category":"Desserts","name":"Lover's Delight","price":120},
+            {"category":"Desserts","name":"Tripple Sundae","price":120},
+            {"category":"Desserts","name":"Double Sundae","price":90},
+            {"category":"Desserts","name":"Single Sundae","price":60},
+            {"category":"Desserts","name":"Fruit Salad with Ice Cream","price":100},
+            {"category":"Desserts","name":"Vanilla with Hot Chocolate Sauce","price":110},
+            // Milk Shakes
+            {"category":"Milk Shakes","name":"Chocolate / Mango","price":100},
+            {"category":"Milk Shakes","name":"Vanilla / Straw Berry","price":100},
+            {"category":"Milk Shakes","name":"Pista / Butter Scotch","price":100},
+            {"category":"Milk Shakes","name":"Black Current","price":120},
+            {"category":"Milk Shakes","name":"Pineapple","price":100},
+            {"category":"Milk Shakes","name":"Lassi","price":80},
+            {"category":"Milk Shakes","name":"Spl. Thick Milk Shakes","price":130/150},
+            // Juices (Seasonal)
+            {"category":"Juices (Seasonal)","name":"Fresh Fruit Juices","price":80},
+            {"category":"Juices (Seasonal)","name":"Pineapple Juice","price":70},
+            {"category":"Juices (Seasonal)","name":"Orange Juice","price":70},
+            {"category":"Juices (Seasonal)","name":"Mango Juice","price":70},
+            {"category":"Juices (Seasonal)","name":"Grape","price":80},
+            {"category":"Juices (Seasonal)","name":"Pomegranate","price":80},
+            // Tara Special Items
+            {"category":"Tara Special Items","name":"Tara Special","price":550},
+            {"category":"Tara Special Items","name":"Tandoori Fish ","price":450},
+            {"category":"Tara Special Items","name":"Tandoori Mutton (One day before order) ","price":1000},
+            {"category":"Tara Special Items","name":"Mamsam Miryalu Fry","price":450},
+            {"category":"Tara Special Items","name":"Royyala Vepudu","price":420},
+            {"category":"Tara Special Items","name":"Royyala Iguru","price":420},
+            {"category":"Tara Special Items","name":"Chepa Pulusu","price":350},
+            {"category":"Tara Special Items","name":"Chepa Vepudu","price":350},
+            {"category":"Tara Special Items","name":"Crab Fry","price":300},
+            {"category":"Tara Special Items","name":"Pandugappa Fish Fry & Curry","price":400},
+            // Hyderabadi Biryani & Rice (Layer Family Pack included)
+            {"category":"Hyderabadi Biryani & Rice","name":"Chicken Fry Biryani","price":320},
+            {"category":"Hyderabadi Biryani & Rice","name":"Hyderabad Dum Biryani","price":320},
+            {"category":"Hyderabadi Biryani & Rice","name":"Mogalai Biryani / Chicken / Mutton","price":350/520},
+            {"category":"Hyderabadi Biryani & Rice","name":"Mutton Biryani","price":470},
+            {"category":"Hyderabadi Biryani & Rice","name":"Mixed Biryani","price":500},
+            {"category":"Hyderabadi Biryani & Rice","name":"Chicken Tikka Biryani","price":400},
+            {"category":"Hyderabadi Biryani & Rice","name":"Special Chicken Biryani","price":400},
+            {"category":"Hyderabadi Biryani & Rice","name":"Kheema Biryani","price":490},
+            {"category":"Hyderabadi Biryani & Rice","name":"Kheema Prawns Biryani","price":490},
+            {"category":"Hyderabadi Biryani & Rice","name":"Egg Moghlai Biryani","price":250},
+            {"category":"Hyderabadi Biryani & Rice","name":"Fish/Prawn Biryani ","price":440},
+            {"category":"Hyderabadi Biryani & Rice","name":"Prawns Fried Biryani ","price":400},
+            {"category":"Hyderabadi Biryani & Rice","name":" Layer Moghlai Biryani","price":320},
+            {"category":"Hyderabadi Biryani & Rice","name":"Chicken Fry","price":300},
+            {"category":"Hyderabadi Biryani & Rice","name":"Layer Biryani (F)/(S)","price":300/180},
+            // Layer Biryani Family
+            {"category":" Layer Biryani Family","name":"Chicken Fry Biryani(Family Pack)","price": 450},
+            {"category":" Layer Biryani Family","name":"Chicken Hyd Dum Biryani (Family Pack) ","price": 450},
+            {"category":" Layer Biryani Family","name":"Chicken Mogalai (Family Pack)","price":500 },
+            {"category":" Layer Biryani Family","name":" Mixed Biryani (Family Pack) ","price": 650},
+            {"category":" Layer Biryani Family","name":" Veg Biryani(Family Pack) ","price":400 },
+            {"category":" Layer Biryani Family","name":"Veg Fried Rice(Family Pack)  ","price": 350},
+            {"category":" Layer Biryani Family","name":" Layer Biryani (Family Pack) ","price":400 },
+            {"category":" Layer Biryani Family","name":"Special Biryani (Family Pack)  ","price": 500},
+
+            // Bulk / Special Offers (displayed as single items)
+            {"category":"Bulk / Special Offers","name":"5 + 5kg. Dum Chicken Biryani (Serve 25-35 people)","price":7500},
+            {"category":"Bulk / Special Offers","name":"5 + 5kg. Dum Mutton Biryani (Serve 25-35 people)","price":10000},
+            {"category":"Bulk / Special Offers","name":"5Kg. Dum Veg. Biryani","price":5000},
+        ];
+
+        // Category icons (updated to match new sections)
+        const categoryIcons = {
+            "Soups - Non Vegetarian": "🥣",
+            "Soups - Vegetarian": "🥣",
+            "Tid Bits (Non-Veg) - Chicken": "🍗",
+            "Prawns": "🍤",
+            "Tid Bits (Veg & Others)": "🥗",
+            "Fish": "🐟",
+            "Spring Rolls": "🥟",
+            "Tandoori": "🔥",
+            "Chinese (Main Course)": "🍜",
+            "Chopseys & Noodles": "🍝",
+            "Fried Rice": "🍚",
+            "Szechuan Fried Rice / Noodles": "🍜",
+            "Indian (Main Course) - Mutton": "🍲",
+            "Indian (Main Course) - Chicken": "🍲",
+            "Vegetarian Dishes": "🥘",
+            "Raitas & Salads": "🥗",
+            "Nans & Roties": "🫓",
+            "Veg Biryanis":"🍲",
+            "Desserts": "🍦",
+            "Milk Shakes": "🥤",
+            "Juices (Seasonal)": "🍹",
+            "Tara Special Items": "⭐",
+            "Hyderabadi Biryani & Rice": "🍲",
+            "Layer Biryani Family":"🍗🍲 ",
+            "Bulk / Special Offers": "🎉",
+        };
+
+        const categories = [...new Set(menuItems.map(item => item.category))];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadCategories();
+            history.replaceState({ page: 'categories' }, '', window.location.pathname);
+        });
+
+        function loadCategories() {
+            const container = document.getElementById('categories-section');
+            container.innerHTML = '';
+
+            categories.forEach(category => {
+                const card = document.createElement('div');
+                card.className = 'category-card';
+                card.innerHTML = `
+                    <div class="category-icon">${categoryIcons[category] || '🍽️'}</div>
+                    <h3>${category}</h3>
+                `;
+                card.addEventListener('click', () => showItems(category));
+                container.appendChild(card);
+            });
+
+            document.getElementById('back-btn').classList.remove('visible');
+            window.scrollTo({ top: 0, behavior: 'instant' });
+        }
+
+        function showItems(category) {
+            document.getElementById('categories-section').style.display = 'none';
+            document.getElementById('items-section').classList.add('active');
+            document.getElementById('category-title').textContent = category;
+
+            const container = document.getElementById('items-list');
+            container.innerHTML = '';
+
+            const items = menuItems.filter(item => item.category === category);
+            items.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'item-card';
+                card.innerHTML = `
+                    <div class="item-name">${item.name}</div>
+                    <div class="item-price">₹${item.price}</div>
+                `;
+                container.appendChild(card);
+            });
+
+            document.getElementById('back-btn').classList.add('visible');
+            window.scrollTo({ top: 0, behavior: 'instant' });
+            history.pushState({ page: 'items', category: category }, '', `#${category.replace(/\s+/g, '-')}`);
+        }
+
+        function goBackToCategories() {
+            document.getElementById('items-section').classList.remove('active');
+            document.getElementById('categories-section').style.display = 'grid';
+            document.getElementById('back-btn').classList.remove('visible');
+            window.scrollTo({ top: 0, behavior: 'instant' });
+            history.pushState({ page: 'categories' }, '', window.location.pathname);
+        }
+
+        window.addEventListener('popstate', (event) => {
+            if (document.getElementById('items-section').classList.contains('active')) {
+                goBackToCategories();
+                history.pushState({ page: 'categories' }, '', window.location.pathname);
+            }
+        });
+    </script>
+</body>
+</html>
